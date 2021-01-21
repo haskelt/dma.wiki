@@ -1,0 +1,8 @@
+There are two main types of errors we need to deal with: Those thrown by JavaScript itself due to things like bugs in the code, and errors we intentionally throw because something is amiss with the processing of the data. We need to be able to distinguish between them so that we can notify the user if action is required on their part, but not present them with technical error messages about a missing } or the like.
+
+For this purpose, we define custom error types that extend Error, e.g., DataError. In our try/catch blocks we can then check for those errors specifically, and do appropriate processing, while just re-throwing other types of error.
+
+In terms of communicating with users, the primary site for doing that is within basic tasks (as opposed to compound tasks like TaskSet or TaskSequence, or lower-level utility code). That way we avoid presenting multiple messages that were generated at different levels in the code. If a lower level wants, it can add some information to the error before passing it along, so that information can get shared with the user.
+
+In the case of a fatal processing error, regardless of where it originates in the code, we want to ensure that it passes up to the highest task in the task tree. At various other levels along the way we can catch it and do some kind of processing, but we should then re-throw it. That way higher-level code is aware that something went wrong at a lower level, even if it doesn't need to do anything specific about it. Non-fatal errors - like DataWarning - only need to get passed as far as the appropriate basic task, since we don't want them to interrupt higher-level processing.
+
